@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Meeting Room | MeetFlow</title>
+    <meta name="description" content="MeetFlow Real-Time HD Video Conference Room with Screen Sharing, Chat, and Recording.">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/meeting.css">
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="meeting-container">
+        <!-- Pre-Join Hardware Check Lobby Modal -->
+        <div id="prejoin-lobby" class="lobby-overlay">
+            <div class="lobby-box">
+                <div>
+                    <h2 style="font-size: 1.6rem; margin-bottom: 0.35rem; color: var(--text-primary);">Pre-Join Setup</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.925rem; margin-bottom: 1.25rem;">Check your camera and microphone audio levels before entering the meeting.</p>
+                    
+                    <div class="lobby-preview-wrapper">
+                        <video id="lobby-video" class="lobby-preview-video" autoplay playsinline muted></video>
+                        <div class="lobby-preview-controls">
+                            <button id="lobby-mic-btn" class="control-btn active-on" title="Toggle Microphone">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                            </button>
+                            <button id="lobby-cam-btn" class="control-btn active-on" title="Toggle Camera">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="margin-top: 0.85rem;">
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Microphone Input Level</div>
+                        <div class="mic-meter-bar">
+                            <div id="mic-meter-fill" class="mic-meter-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div class="badge badge-info" style="margin-bottom: 1rem;">Ready to Join</div>
+                        <h3 id="lobby-meeting-title" style="font-size: 1.35rem; margin-bottom: 0.5rem; color: var(--text-primary);">Meeting Room</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                            Meeting Code: <code id="lobby-meeting-code" style="background: var(--bg-main); padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 700; color: var(--primary); border: 1px solid var(--border-color);">MS-XXXX-XXXX</code>
+                        </p>
+
+                        <div class="form-group">
+                            <label for="lobby-display-name" class="form-label">Your Display Name</label>
+                            <input type="text" id="lobby-display-name" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button id="join-room-btn" class="btn btn-primary btn-lg" style="width: 100%;">
+                            <span>Join Meeting Room</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Meeting Top Header Bar -->
+        <header class="meeting-header">
+            <div class="meeting-info-badge">
+                <a href="/dashboard" class="sidebar-logo" style="font-size: 1.25rem;">🌐 Meet<span>Flow</span></a>
+                <span style="color: var(--border-color);">|</span>
+                <h3 id="meeting-title-header" style="font-size: 1.05rem; color: var(--text-primary);">Meeting Title</h3>
+                <span class="badge badge-info" id="meeting-code-badge">MS-XXXX-XXXX</span>
+                <button class="btn btn-outline btn-sm" id="copy-link-btn" title="Copy Invitation Link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Copy Link</span>
+                </button>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div id="recording-badge" class="recording-indicator hidden">
+                    <span class="recording-dot"></span>
+                    <span>Recording</span>
+                </div>
+                <div id="meeting-timer" class="meeting-timer">00:00</div>
+            </div>
+        </header>
+
+        <!-- Main Conference Room Body -->
+        <div class="meeting-body">
+            <!-- Central Video Grid Area -->
+            <div id="video-grid" class="video-grid-container grid-1">
+                <!-- Local Self Video Tile -->
+                <div id="tile-local" class="video-tile local-tile">
+                    <video id="local-video" autoplay playsinline muted></video>
+                    <div id="avatar-local" class="video-avatar-fallback hidden">👤</div>
+                    <div class="participant-overlay-bar">
+                        <span id="name-local">You</span>
+                        <div id="mic-icon-local" class="tile-mic-status mic-on">🎤</div>
+                    </div>
+                    <div id="reaction-container-local"></div>
+                </div>
+                <!-- Remote Participants Video Tiles Append Dynamically Here -->
+            </div>
+
+            <!-- Right Side Sliding Panel (Chat & Participants) -->
+            <aside id="side-panel" class="side-panel hidden">
+                <div class="panel-header">
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button id="tab-chat-btn" class="btn btn-sm btn-primary">Chat</button>
+                        <button id="tab-participants-btn" class="btn btn-sm btn-outline">Participants (<span id="part-count">1</span>)</button>
+                    </div>
+                    <button id="close-panel-btn" class="modal-close">&times;</button>
+                </div>
+
+                <!-- Chat Panel Tab Content -->
+                <div id="tab-chat-content" class="panel-body" style="display: flex; flex-direction: column;">
+                    <div id="chat-messages" class="chat-messages-container" style="flex: 1; overflow-y: auto;">
+                        <div class="chat-bubble chat-bubble-system">Welcome to MeetFlow meeting chat. Messages are private to this room session.</div>
+                    </div>
+                    <form id="chat-form" class="chat-input-area">
+                        <input type="text" id="chat-input" class="form-control" placeholder="Type a message..." autocomplete="off">
+                        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+                    </form>
+                </div>
+
+                <!-- Participants Panel Tab Content -->
+                <div id="tab-participants-content" class="panel-body hidden">
+                    <ul id="participants-list" style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <!-- Dynamic Participant Items -->
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Emoji Reaction Floating Picker -->
+        <div id="reaction-picker" class="reaction-picker hidden">
+            <span class="reaction-item" onclick="sendEmoji('👍')">👍</span>
+            <span class="reaction-item" onclick="sendEmoji('❤️')">❤️</span>
+            <span class="reaction-item" onclick="sendEmoji('😂')">😂</span>
+            <span class="reaction-item" onclick="sendEmoji('👏')">👏</span>
+            <span class="reaction-item" onclick="sendEmoji('🎉')">🎉</span>
+            <span class="reaction-item" onclick="sendEmoji('❓')">❓</span>
+        </div>
+
+        <!-- Bottom Floating Controls Bar -->
+        <footer class="meeting-controls-bar">
+            <button id="ctrl-mic" class="control-btn active-on" title="Toggle Microphone">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            </button>
+            <button id="ctrl-cam" class="control-btn active-on" title="Toggle Camera">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            </button>
+            <button id="ctrl-screen" class="control-btn" title="Share Screen">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </button>
+            <button id="ctrl-record" class="control-btn" title="Start/Stop Recording">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="#EF4444"/></svg>
+            </button>
+            <button id="ctrl-reactions" class="control-btn" title="Reactions">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+            <button id="ctrl-chat" class="control-btn" title="Toggle Chat">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button id="ctrl-participants" class="control-btn" title="Toggle Participants">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </button>
+            <button id="ctrl-leave" class="control-btn btn-leave" title="Leave Meeting">Leave</button>
+        </footer>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/webrtc.js"></script>
+    <script src="/js/chat.js"></script>
+    <script src="/js/meeting.js"></script>
+</body>
+</html>

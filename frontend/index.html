@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetFlow — Real-Time Video Conferencing & Collaboration Platform</title>
+    <meta name="description" content="Secure real-time HD video conferencing, low-latency screen sharing, room chat, smart scheduling, and cloud recordings for modern teams.">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Landing Page Specific High-Precision SaaS Layout & Visual System */
+        .landing-page {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* 1. Navbar Header */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.1rem 6%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(11, 17, 32, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition-fast);
+        }
+
+        .nav-brand {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-brand span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2.25rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition-fast);
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* 2. Hero Section (Requirement 21 Redesign) */
+        .hero-section {
+            padding: 9.5rem 6% 6.5rem 6%;
+            position: relative;
+            background: 
+                radial-gradient(circle at 75% 35%, rgba(34, 211, 238, 0.18), transparent 55%),
+                radial-gradient(circle at 20% 70%, rgba(8, 145, 178, 0.12), transparent 50%),
+                var(--bg-main);
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 4rem;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Background Subtle Decorative Elements (Requirement 4) */
+        .hero-bg-decor {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            color: var(--primary);
+            opacity: 0.14;
+        }
+
+        .hero-decor-1 { top: 18%; left: 4%; width: 36px; height: 36px; animation: floatSlow 6s ease-in-out infinite alternate; }
+        .hero-decor-2 { bottom: 12%; left: 35%; width: 44px; height: 44px; animation: floatSlow 8s ease-in-out infinite alternate-reverse; }
+        .hero-decor-3 { top: 22%; right: 4%; width: 38px; height: 38px; animation: floatSlow 7s ease-in-out infinite alternate; }
+
+        @keyframes floatSlow {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-14px) rotate(8deg); }
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 1.25rem;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            border-radius: var(--radius-full);
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 16px rgba(34, 211, 238, 0.15);
+        }
+
+        .hero-title {
+            font-size: 3.6rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.35rem;
+            line-height: 1.12;
+            color: var(--text-primary);
+        }
+
+        .hero-title span {
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(34, 211, 238, 0.35);
+        }
+
+        .hero-desc {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.25rem;
+            line-height: 1.65;
+            max-width: 560px;
+        }
+
+        .hero-btns {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-highlights {
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(51, 65, 85, 0.6);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hero-highlight-item svg {
+            color: var(--primary);
+        }
+
+        /* Hero Product Visual Composition (Requirement 21) */
+        .hero-visual-container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-main-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(34, 211, 238, 0.18);
+            position: relative;
+            transition: var(--transition-normal);
+        }
+
+        .hero-window-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.9rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero-window-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .dot-circle {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .hero-grid-layout {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .hero-active-video-tile {
+            background: radial-gradient(circle at center, #1E293B, #0B1120);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/10;
+            border: 1.5px solid var(--primary);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-avatar-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22D3EE, #0891B2);
+            color: #0B1120;
+            font-weight: 800;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.6rem auto;
+            box-shadow: 0 4px 16px rgba(34, 211, 238, 0.4);
+        }
+
+        .hero-tile-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .hero-mini-tile {
+            background: #0B1120;
+            border-radius: var(--radius-sm);
+            aspect-ratio: 16/9;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero-controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-color);
+        }
+
+        .hero-ctrl-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .hero-ctrl-btn.active {
+            background: var(--primary);
+            color: #0B1120;
+            border-color: var(--primary);
+        }
+
+        .hero-ctrl-btn.end {
+            background: var(--danger);
+            color: #FFFFFF;
+            border-color: var(--danger);
+            border-radius: var(--radius-full);
+            width: auto;
+            padding: 0 1.1rem;
+            font-weight: 800;
+            font-size: 0.8rem;
+        }
+
+        /* Hero Floating Micro-Badges (Depth Layers) */
+        .hero-float-badge {
+            position: absolute;
+            background: var(--bg-surface);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            border-radius: var(--radius-sm);
+            padding: 0.65rem 1rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), var(--shadow-glow);
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            z-index: 20;
+            animation: floatBadge 5s ease-in-out infinite alternate;
+        }
+
+        .float-badge-top-left {
+            top: -20px;
+            left: -24px;
+        }
+
+        .float-badge-bottom-right {
+            bottom: -20px;
+            right: -24px;
+            animation-delay: 2.5s;
+        }
+
+        @keyframes floatBadge {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-8px); }
+        }
+
+        /* 3. Section Styling - Light & Dark Sections */
+        .section {
+            padding: 6.5rem 6%;
+            position: relative;
+        }
+
+        .section-light {
+            background-color: var(--bg-light-body);
+            color: var(--text-dark);
+        }
+
+        .section-dark {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 4rem auto;
+        }
+
+        .section-subtitle {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-light .section-subtitle {
+            color: #0891B2;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .section-light .section-title {
+            color: var(--text-dark);
+        }
+
+        .section-dark .section-title {
+            color: var(--text-primary);
+        }
+
+        /* 4. Features Grid & White Cards */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card-light {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 2.25rem 2rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-normal);
+            position: relative;
+        }
+
+        .feature-card-light:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 35px rgba(34, 211, 238, 0.15);
+        }
+
+        .feature-icon-badge {
+            width: 54px;
+            height: 54px;
+            border-radius: var(--radius-sm);
+            background: rgba(34, 211, 238, 0.12);
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.35rem;
+        }
+
+        .feature-card-light h3 {
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            margin-bottom: 0.65rem;
+        }
+
+        .feature-card-light p {
+            font-size: 0.95rem;
+            color: var(--text-dark-muted);
+            line-height: 1.6;
+        }
+
+        .feature-card-dark {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 2.25rem 2rem;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-normal);
+        }
+
+        .feature-card-dark:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .feature-card-dark h3 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 0.65rem;
+        }
+
+        .feature-card-dark p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 5. How It Works Step Grid */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+            position: relative;
+        }
+
+        .step-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 2.25rem 1.75rem;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-fast);
+        }
+
+        .step-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+
+        .step-number-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #0B1120;
+            font-weight: 800;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 14px rgba(34, 211, 238, 0.35);
+        }
+
+        .step-card h3 {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-card p {
+            font-size: 0.925rem;
+            color: var(--text-dark-muted);
+        }
+
+        /* 6. CTA Banner Section */
+        .cta-banner-section {
+            padding: 5rem 6%;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.15), rgba(8, 145, 178, 0.25)), var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .cta-banner-box {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .cta-banner-box h2 {
+            font-size: 2.6rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .cta-banner-box p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.25rem;
+        }
+
+        /* 7. Footer */
+        .footer {
+            background-color: #080D19;
+            color: var(--text-secondary);
+            padding: 4.5rem 6% 2.5rem 6%;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3.5rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .footer-brand p {
+            margin-top: 1rem;
+            font-size: 0.925rem;
+            color: var(--text-muted);
+            max-width: 320px;
+        }
+
+        .footer-col h4 {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .footer-col ul a {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-col ul a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(51, 65, 85, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive Breakpoints (Requirement 14) */
+        @media (max-width: 1024px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 8rem;
+            }
+            .hero-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-btns {
+                justify-content: center;
+            }
+            .hero-highlights {
+                justify-content: center;
+            }
+            .hero-visual-container {
+                max-width: 650px;
+                margin: 0 auto;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-btns {
+                flex-direction: column;
+                width: 100%;
+            }
+            .hero-btns .btn {
+                width: 100%;
+            }
+            .hero-highlights {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            .float-badge-top-left, .float-badge-bottom-right {
+                display: none;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body class="landing-page">
+
+    <!-- Background Floating Decorative Images & Icons -->
+    <div class="plain-bg-decor-wrapper">
+        <img src="/img/shape_floating.jpg" class="decor-img-floating decor-img-top-right" alt="Decorative Shape">
+        <img src="/img/avatar_floating.jpg" class="decor-img-floating decor-img-bottom-left" alt="Decorative Avatar">
+        <img src="/img/badge_floating.jpg" class="decor-img-floating decor-img-center-right" alt="Decorative Badge">
+        <img src="/img/camera_mini.jpg" class="decor-camera-sm decor-camera-top-left" style="top: 140px; left: 60px;" alt="Mini Camera">
+        <img src="/img/camera_mini.jpg" class="decor-camera-xs decor-camera-mid-right" style="top: 42%; right: 40px;" alt="Mini Camera">
+        <img src="/img/camera_mini.jpg" class="decor-camera-sm decor-camera-bottom-left" style="bottom: 120px; left: 80px;" alt="Mini Camera">
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🌐 Meet<span>Flow</span></a>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#security">Security</a></li>
+            <li><a href="/profile" id="main-nav-profile-link" style="display: none; color: var(--primary); font-weight: 700;">My Profile</a></li>
+        </ul>
+        <div class="nav-actions" id="main-nav-actions">
+            <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+            <a href="/register" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section (Requirement 21 Redesign) -->
+    <header class="hero-section">
+        <div class="hero-left">
+            <div class="hero-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                Real-Time Video Conferencing Platform
+            </div>
+            <h1 class="hero-title">Connect. Collaborate. <span>MeetFlow.</span></h1>
+            <p class="hero-desc">
+                Experience crystal-clear HD video calls, instant screen sharing, real-time room chat, smart scheduling, and cloud-ready meeting recordings for modern teams.
+            </p>
+            <div class="hero-btns">
+                <a href="/dashboard" class="btn btn-primary btn-lg">Start Instant Meeting</a>
+                <a href="/register" class="btn btn-secondary btn-lg">Create Free Account</a>
+            </div>
+            <div class="hero-highlights">
+                <div class="hero-highlight-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>WebRTC HD Video</span>
+                </div>
+                <div class="hero-highlight-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Zero Install Required</span>
+                </div>
+                <div class="hero-highlight-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Encrypted Sessions</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Product Preview Composition (Requirement 21) -->
+        <div class="hero-visual-container">
+            <!-- Depth Layer 1: Floating Badge Top-Left -->
+            <div class="hero-float-badge float-badge-top-left">
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success);"></div>
+                <span>🔒 Encrypted WebRTC Signaling</span>
+            </div>
+
+            <!-- Depth Layer 2: Main Interactive Window Mockup -->
+            <div class="hero-main-card">
+                <div class="hero-window-bar">
+                    <div class="hero-window-dots">
+                        <div class="dot-circle" style="background: #EF4444;"></div>
+                        <div class="dot-circle" style="background: #F59E0B;"></div>
+                        <div class="dot-circle" style="background: #22C55E;"></div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.6rem;">
+                        <span class="badge badge-success">🔴 LIVE</span>
+                        <strong style="font-size: 0.85rem; color: var(--text-primary);">Product Architecture Sync</strong>
+                    </div>
+                    <code style="background: var(--bg-main); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; color: var(--primary); border: 1px solid var(--border-color);">MS-8F32-K9P4</code>
+                </div>
+
+                <div class="hero-grid-layout">
+                    <!-- Active Speaker Tile -->
+                    <div class="hero-active-video-tile">
+                        <div style="text-align: center;">
+                            <div class="hero-avatar-circle">JD</div>
+                            <span style="font-size: 0.85rem; color: var(--text-primary); font-weight: 700;">Jane Doe (Host)</span>
+                            <div style="font-size: 0.725rem; color: var(--primary); margin-top: 0.2rem;">🎤 Speaking...</div>
+                        </div>
+                    </div>
+
+                    <!-- Side Participant Stack Tiles -->
+                    <div class="hero-tile-stack">
+                        <div class="hero-mini-tile">
+                            <div style="text-align: center;">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--secondary); color: #FFF; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.2rem auto;">AS</div>
+                                <span style="font-size: 0.7rem; color: var(--text-secondary);">Alex S.</span>
+                            </div>
+                        </div>
+                        <div class="hero-mini-tile">
+                            <div style="text-align: center;">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: #334155; color: #FFF; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.2rem auto;">MK</div>
+                                <span style="font-size: 0.7rem; color: var(--text-secondary);">Mike K.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-controls-bar">
+                    <div class="hero-ctrl-btn active">🎤</div>
+                    <div class="hero-ctrl-btn active">📹</div>
+                    <div class="hero-ctrl-btn">🖥️</div>
+                    <div class="hero-ctrl-btn">💬</div>
+                    <div class="hero-ctrl-btn end">Leave</div>
+                </div>
+            </div>
+
+            <!-- Depth Layer 3: Floating Badge Bottom-Right -->
+            <div class="hero-float-badge float-badge-bottom-right">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Jane: "Sharing roadmap slides now! 🚀"</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Features Section (Soft Light Slate Section #F8FAFC) -->
+    <section id="features" class="section section-light">
+        <div class="section-header">
+            <span class="section-subtitle">Core Capabilities</span>
+            <h2 class="section-title">Everything You Need for Seamless Meetings</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card-light">
+                <div class="feature-icon-badge">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </div>
+                <h3>HD Video Meetings</h3>
+                <p>Peer-to-peer WebRTC video and crystal-clear audio streaming engineered for low latency and high stability.</p>
+            </div>
+
+            <div class="feature-card-light">
+                <div class="feature-icon-badge">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <h3>Screen Sharing</h3>
+                <p>Share your full desktop, application windows, or browser tabs with one click directly inside your meeting room.</p>
+            </div>
+
+            <div class="feature-card-light">
+                <div class="feature-icon-badge">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3>In-Room Real-Time Chat</h3>
+                <p>Exchange instant text messages, system announcements, and status updates during live video sessions.</p>
+            </div>
+
+            <div class="feature-card-light">
+                <div class="feature-icon-badge">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <h3>Smart Scheduling</h3>
+                <p>Plan future meetings, generate unique room codes (<code>MS-XXXX-XXXX</code>), and export <code>.ics</code> calendar invites.</p>
+            </div>
+
+            <div class="feature-card-light">
+                <div class="feature-icon-badge">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                </div>
+                <h3>Cloud-Ready Recordings</h3>
+                <p>Record audio/video canvas streams locally with easy browser playback, downloads, and file management.</p>
+            </div>
+
+            <div class="feature-card-light">
+                <div class="feature-icon-badge">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3>Participant Controls</h3>
+                <p>Host management tools for remote muting, participant kicking, waiting room verification, and room termination.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section (Light Workflow Flow) -->
+    <section id="how-it-works" class="section section-light" style="background-color: #F1F5F9;">
+        <div class="section-header">
+            <span class="section-subtitle">Simple Workflow</span>
+            <h2 class="section-title">Get Started in 4 Easy Steps</h2>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number-badge">1</div>
+                <h3>Create Account</h3>
+                <p>Sign up in seconds with your email and secure password.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number-badge">2</div>
+                <h3>Host or Schedule</h3>
+                <p>Launch an instant video room or schedule a future meeting session.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number-badge">3</div>
+                <h3>Invite Team</h3>
+                <p>Share your room code or direct link with team members and guests.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number-badge">4</div>
+                <h3>Collaborate</h3>
+                <p>Enjoy HD video calls, screen sharing, room chat, and cloud recordings.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Section (Dark Midnight Navy Section) -->
+    <section id="security" class="section section-dark">
+        <div class="section-header">
+            <span class="section-subtitle">Enterprise Security</span>
+            <h2 class="section-title">Built with Strict Security Standards</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card-dark">
+                <div class="feature-icon-badge" style="background: rgba(34, 211, 238, 0.15); color: var(--primary);">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <h3>Salted Authentication</h3>
+                <p>Werkzeug PBKDF2/scrypt password hashing with HTTP-Only cookies guarding against XSS and session hijacking.</p>
+            </div>
+
+            <div class="feature-card-dark">
+                <div class="feature-icon-badge" style="background: rgba(34, 211, 238, 0.15); color: var(--primary);">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3>Protected Meeting Rooms</h3>
+                <p>Meeting access requires non-guessable room codes (<code>MS-XXXX-XXXX</code>), optional room passwords, and waiting room approval.</p>
+            </div>
+
+            <div class="feature-card-dark">
+                <div class="feature-icon-badge" style="background: rgba(34, 211, 238, 0.15); color: var(--primary);">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <h3>Encrypted Communication</h3>
+                <p>REST API endpoints and Socket.IO real-time WebRTC signaling operate securely over HTTPS and WSS protocols.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="cta-banner-section">
+        <div class="cta-banner-box">
+            <h2>Ready to Elevate Your Virtual Meetings?</h2>
+            <p>Join thousands of team members who rely on MeetFlow for high-definition, secure video collaboration.</p>
+            <div style="display: flex; gap: 1.25rem; justify-content: center;">
+                <a href="/register" class="btn btn-primary btn-lg">Start Free Now</a>
+                <a href="/login" class="btn btn-secondary btn-lg">Sign In to Account</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="nav-brand">🌐 Meet<span>Flow</span></a>
+                <p>Professional real-time video conferencing platform built with HTML, CSS, Vanilla JS, Python, Flask, and WebRTC.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#security">Security</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="/login">Sign In</a></li>
+                    <li><a href="/register">Register Account</a></li>
+                    <li><a href="/dashboard">User Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Documentation</h4>
+                <ul>
+                    <li><a href="/README.md">Architecture Overview</a></li>
+                    <li><a href="/README.md">API & Sockets</a></li>
+                    <li><a href="/README.md">WebRTC Signaling</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>&copy; 2026 MeetFlow Platform. Created as a Professional Internship Project. All rights reserved.</div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>
+                <span>All Systems Operational</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/auth/me');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.user) {
+                        const navActions = document.getElementById('main-nav-actions');
+                        const profileLink = document.getElementById('main-nav-profile-link');
+                        if (profileLink) profileLink.style.display = 'inline-block';
+                        if (navActions) {
+                            const initials = data.user.name ? data.user.name.split(' ').map(n=>n[0]).join('').toUpperCase().substring(0, 2) : '👤';
+                            navActions.innerHTML = `
+                                <a href="/profile" class="user-profile-menu-nav" title="View Profile" style="text-decoration:none; display:flex; align-items:center; gap:0.6rem; padding:0.4rem 0.85rem; background:rgba(255,255,255,0.08); border:1px solid var(--border-color); border-radius:var(--radius-full); transition: var(--transition-fast);">
+                                    <div style="width:32px; height:32px; border-radius:50%; background:var(--primary); color:#0B1120; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:0.85rem;">${initials}</div>
+                                    <span style="color:var(--text-primary); font-weight:600; font-size:0.9rem;">${data.user.name}</span>
+                                </a>
+                                <a href="/dashboard" class="btn btn-primary btn-sm">Dashboard</a>
+                            `;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.log('Guest session active');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MeetFlow Platform</title>
+    <meta name="description" content="MeetFlow User Dashboard — Manage meetings, schedule video calls, and access cloud recordings.">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation (Dark Navy Element) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/dashboard" class="sidebar-logo">
+                    🌐 Meet<span>Flow</span>
+                </a>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item active">
+                    <a href="/dashboard">
+                        <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="/schedule">
+                        <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                        <span>Schedule Meeting</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="/recordings">
+                        <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span>
+                        <span>Cloud Recordings</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="/history">
+                        <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                        <span>Meeting History</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="/profile">
+                        <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                        <span>My Profile</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="/settings">
+                        <span class="sidebar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn-logout">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area (Soft Light Slate Environment) -->
+        <main class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h2>Dashboard Overview</h2>
+                </div>
+                <div class="topbar-right">
+                    <div id="notif-btn" class="notif-btn" title="Notifications">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span id="notif-badge" class="notif-badge hidden">0</span>
+                    </div>
+                    <a href="/profile" class="user-profile-menu" title="View Profile">
+                        <div id="user-avatar" class="user-avatar">?</div>
+                        <span id="user-name-display" class="user-name">Loading...</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Dashboard Body Content -->
+            <div class="dashboard-body">
+                <!-- Welcome Banner Card -->
+                <div class="welcome-banner" style="position: relative; overflow: hidden;">
+                    <img src="/img/avatar_floating.jpg" class="decor-img-floating decor-img-top-right" style="width: 150px; height: 150px; opacity: 0.32;" alt="Decoration">
+                    <img src="/img/badge_floating.jpg" class="decor-img-floating decor-img-bottom-left" style="width: 130px; height: 130px; opacity: 0.32;" alt="Decoration">
+                    <img src="/img/camera_mini.jpg" class="decor-camera-sm decor-camera-top-left" alt="Mini Camera">
+                    <img src="/img/camera_mini.jpg" class="decor-camera-xs decor-camera-bottom-right" alt="Mini Camera">
+                    <h2 id="welcome-text">Welcome back!</h2>
+                    <p>Host an instant meeting, schedule a video call, or join an active room with a meeting code.</p>
+                </div>
+
+                <!-- Quick Action Cards Grid -->
+                <div class="quick-actions-grid">
+                    <div id="action-start-instant" class="action-card">
+                        <div>
+                            <div class="action-card-header">
+                                <div class="action-icon icon-start">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                </div>
+                                <span class="badge badge-info">INSTANT</span>
+                            </div>
+                            <h3>New Meeting</h3>
+                            <p>Start a real-time HD video conference right now.</p>
+                        </div>
+                        <button class="btn btn-action-cyan btn-sm" style="margin-top: 1.25rem;">Start Meeting</button>
+                    </div>
+
+                    <div id="action-join-code" class="action-card">
+                        <div>
+                            <div class="action-card-header">
+                                <div class="action-icon icon-join">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                </div>
+                                <span class="badge badge-success">JOIN</span>
+                            </div>
+                            <h3>Join Meeting</h3>
+                            <p>Enter a meeting code or invitation link to join.</p>
+                        </div>
+                        <div style="margin-top: 1rem; display: flex; gap: 0.5rem;" onclick="event.stopPropagation();">
+                            <input type="text" id="inline-join-code" class="form-control" placeholder="MS-XXXX-XXXX" style="font-size: 0.85rem; padding: 0.45rem 0.65rem; background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1;">
+                            <button id="inline-join-btn" class="btn btn-action-green btn-sm" style="width: auto; white-space: nowrap;">Join</button>
+                        </div>
+                    </div>
+
+                    <div id="action-schedule-nav" class="action-card">
+                        <div>
+                            <div class="action-card-header">
+                                <div class="action-icon icon-schedule">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </div>
+                                <span class="badge badge-warning">SCHEDULE</span>
+                            </div>
+                            <h3>Schedule Call</h3>
+                            <p>Plan a future video meeting and send calendar invitations.</p>
+                        </div>
+                        <a href="/schedule" class="btn btn-action-amber btn-sm" style="margin-top: 1.25rem; text-align: center;">Plan Meeting</a>
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-title">Meetings This Month</div>
+                        <div id="stat-month-count" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Hours in Meetings</div>
+                        <div id="stat-hours-count" class="stat-value">0h</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Meetings Hosted</div>
+                        <div id="stat-hosted-count" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Recordings Available</div>
+                        <div id="stat-recordings-count" class="stat-value">0</div>
+                    </div>
+                </div>
+
+                <!-- Upcoming & Active Meetings Content Section -->
+                <div class="content-section">
+                    <div class="section-title-bar">
+                        <h3>Upcoming & Active Meetings</h3>
+                        <a href="/schedule" class="btn btn-primary btn-sm">+ New Schedule</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Meeting Title</th>
+                                    <th>Code</th>
+                                    <th>Scheduled Time</th>
+                                    <th>Host</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcoming-meetings-tbody">
+                                <tr>
+                                    <td colspan="6" class="text-center" style="padding: 2rem; color: var(--text-dark-muted);">Loading meetings...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="modal-notifications" class="modal-overlay">
+        <div class="modal-card" style="max-width: 520px;">
+            <div class="modal-header">
+                <h3>Notifications</h3>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button class="btn btn-sm btn-outline" onclick="markAllNotificationsRead()">Mark All Read</button>
+                    <button class="modal-close" onclick="closeModal('modal-notifications')">&times;</button>
+                </div>
+            </div>
+            <div id="notif-modal-list" style="max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem;">
+                <div class="text-center" style="color: var(--text-dark-muted); padding: 1.5rem;">Loading notifications...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Instant Meeting Modal -->
+    <div id="modal-start-instant" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Start Instant Meeting</h3>
+                <button class="modal-close" onclick="closeModal('modal-start-instant')">&times;</button>
+            </div>
+            <form id="instant-meeting-form">
+                <div class="form-group">
+                    <label for="instant-title" class="form-label">Meeting Title</label>
+                    <input type="text" id="instant-title" class="form-control" placeholder="Quick Sync Call" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-checkbox">
+                        <input type="checkbox" id="instant-screen-share" checked>
+                        <span>Allow participant screen sharing</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-checkbox">
+                        <input type="checkbox" id="instant-chat" checked>
+                        <span>Allow in-room chat</span>
+                    </label>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-start-instant')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create & Join</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Join Meeting Code Modal -->
+    <div id="modal-join-code" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Join Video Meeting</h3>
+                <button class="modal-close" onclick="closeModal('modal-join-code')">&times;</button>
+            </div>
+            <form id="join-meeting-form">
+                <div class="form-group">
+                    <label for="join-code-input" class="form-label">Meeting Code or Link</label>
+                    <input type="text" id="join-code-input" class="form-control" placeholder="MS-7F42-K9P3" required>
+                </div>
+                <div class="form-group">
+                    <label for="join-password-input" class="form-label">Password (Optional)</label>
+                    <input type="password" id="join-password-input" class="form-control" placeholder="Enter room password if set">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-join-code')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Join Room</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>
