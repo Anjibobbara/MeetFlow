@@ -1,3 +1,4 @@
+
 /**
  * MeetFlow WebRTC Core Connection Manager
  * Manages RTCPeerConnections, local media streams,
@@ -5,7 +6,7 @@
  */
 
 class WebRTCManager {
-    constructor(callbacks = {}) {
+    constructor(callbacks = {}, iceServers = null) {
         this.localStream = null;
         this.screenStream = null;
         this.peerConnections = {};
@@ -15,26 +16,21 @@ class WebRTCManager {
         this.isAudioMuted = false;
         this.isVideoOff = false;
         this.isScreenSharing = false;
-    }
 
-    /**
-     * STUN / TURN ICE Server Configuration
-     */
-    getIceServers() {
-        const iceServers = [
+        // Use ICE servers received from backend
+        this.iceServers = iceServers || [
             { urls: 'stun:stun.l.google.com:19302' },
             { urls: 'stun:stun1.l.google.com:19302' }
         ];
+    }
 
-        if (window.ENV && window.ENV.TURN_SERVER) {
-            iceServers.push({
-                urls: window.ENV.TURN_SERVER,
-                username: window.ENV.TURN_USERNAME || '',
-                credential: window.ENV.TURN_PASSWORD || ''
-            });
-        }
-
-        return { iceServers };
+    /**
+     * Get STUN / TURN Configuration
+     */
+    getIceServers() {
+        return {
+            iceServers: this.iceServers
+        };
     }
 
     /**
@@ -60,7 +56,6 @@ class WebRTCManager {
         } catch (error) {
             console.error('Failed to get local media:', error);
 
-            // Try audio-only fallback
             if (videoEnabled) {
                 try {
                     this.localStream =
@@ -102,10 +97,8 @@ class WebRTCManager {
         const pc = new RTCPeerConnection(this.getIceServers());
 
         this.peerConnections[targetSocketId] = pc;
-        if (!this.pendingCandidates[targetSocketId]) {
-    this.pendingCandidates[targetSocketId] = [];
-}
-        // Add local media tracks
+        this.pendingCandidates[targetSocketId] = [];
+
         const activeStream = this.screenStream || this.localStream;
 
         if (activeStream) {
@@ -114,7 +107,7 @@ class WebRTCManager {
             });
         }
 
-        // Receive Remote Media
+        // Receive remote media
         pc.ontrack = (event) => {
             console.log('[WebRTC] Remote track received:', targetSocketId);
 
@@ -128,17 +121,17 @@ class WebRTCManager {
             }
         };
 
-        // Send ICE Candidates
+        // Send ICE candidates
         pc.onicecandidate = (event) => {
             if (event.candidate && onSignal) {
                 onSignal('ice-candidate', {
-                    targetSocketId: targetSocketId,
+                    targetSocketId,
                     candidate: event.candidate
                 });
             }
         };
 
-        // Monitor ICE Connection
+        // Monitor ICE connection
         pc.oniceconnectionstatechange = () => {
             console.log(
                 `[ICE State] Peer ${targetSocketId}:`,
@@ -164,7 +157,6 @@ class WebRTCManager {
             }
         };
 
-        // Create Offer
         if (isInitiator) {
             this.createOffer(targetSocketId, pc, onSignal);
         }
@@ -178,23 +170,22 @@ class WebRTCManager {
     async createOffer(targetSocketId, pc, onSignal) {
         try {
             const offer = await pc.createOffer();
-
             await pc.setLocalDescription(offer);
 
             if (onSignal) {
                 onSignal('offer', {
-                    targetSocketId: targetSocketId,
+                    targetSocketId,
                     offerSDP: pc.localDescription
                 });
             }
 
         } catch (error) {
-            console.error('Error creating SDP Offer:', error);
+            console.error('[WebRTC] Error creating SDP Offer:', error);
         }
     }
 
     /**
-     * Process ICE Candidates Received Before Remote Description
+     * Process Pending ICE Candidates
      */
     async processPendingCandidates(socketId) {
         const pc = this.peerConnections[socketId];
@@ -212,7 +203,7 @@ class WebRTCManager {
                 );
             } catch (error) {
                 console.error(
-                    'Error processing pending ICE candidate:',
+                    '[WebRTC] Error processing pending ICE candidate:',
                     error
                 );
             }
@@ -243,7 +234,6 @@ class WebRTCManager {
             await this.processPendingCandidates(senderSocketId);
 
             const answer = await pc.createAnswer();
-
             await pc.setLocalDescription(answer);
 
             if (onSignal) {
@@ -254,49 +244,48 @@ class WebRTCManager {
             }
 
         } catch (error) {
-            console.error('Error handling SDP Offer:', error);
+            console.error('[WebRTC] Error handling SDP Offer:', error);
         }
     }
 
     /**
      * Handle Incoming SDP Answer
      */
-async handleAnswer(senderSocketId, answerSDP) {
-    try {
-        const pc = this.peerConnections[senderSocketId];
+    async handleAnswer(senderSocketId, answerSDP) {
+        try {
+            const pc = this.peerConnections[senderSocketId];
 
-        if (!pc) {
-            console.error(
-                '[WebRTC] Peer connection not found:',
+            if (!pc) {
+                console.error(
+                    '[WebRTC] Peer connection not found:',
+                    senderSocketId
+                );
+                return;
+            }
+
+            if (pc.signalingState !== 'have-local-offer') {
+                console.warn(
+                    '[WebRTC] Ignoring unexpected answer. Current state:',
+                    pc.signalingState
+                );
+                return;
+            }
+
+            await pc.setRemoteDescription(
+                new RTCSessionDescription(answerSDP)
+            );
+
+            console.log(
+                '[WebRTC] Remote answer successfully applied:',
                 senderSocketId
             );
-            return;
+
+            await this.processPendingCandidates(senderSocketId);
+
+        } catch (error) {
+            console.error('[WebRTC] Error handling SDP Answer:', error);
         }
-
-        // Accept answer only when an offer is waiting for an answer
-        if (pc.signalingState !== 'have-local-offer') {
-            console.warn(
-                '[WebRTC] Ignoring unexpected answer. Current state:',
-                pc.signalingState
-            );
-            return;
-        }
-
-        await pc.setRemoteDescription(
-            new RTCSessionDescription(answerSDP)
-        );
-
-        console.log(
-            '[WebRTC] Remote answer successfully applied:',
-            senderSocketId
-        );
-
-        await this.processPendingCandidates(senderSocketId);
-
-    } catch (error) {
-        console.error('[WebRTC] Error handling SDP Answer:', error);
     }
-}
 
     /**
      * Handle Incoming ICE Candidate
@@ -318,7 +307,7 @@ async handleAnswer(senderSocketId, answerSDP) {
                 new RTCIceCandidate(candidate)
             );
         } catch (error) {
-            console.error('Error adding ICE Candidate:', error);
+            console.error('[WebRTC] Error adding ICE Candidate:', error);
         }
     }
 
@@ -333,7 +322,6 @@ async handleAnswer(senderSocketId, answerSDP) {
         if (audioTrack) {
             audioTrack.enabled = !audioTrack.enabled;
             this.isAudioMuted = !audioTrack.enabled;
-
             return this.isAudioMuted;
         }
 
@@ -351,7 +339,6 @@ async handleAnswer(senderSocketId, answerSDP) {
         if (videoTrack) {
             videoTrack.enabled = !videoTrack.enabled;
             this.isVideoOff = !videoTrack.enabled;
-
             return this.isVideoOff;
         }
 
@@ -369,8 +356,7 @@ async handleAnswer(senderSocketId, answerSDP) {
                     audio: true
                 });
 
-            const screenTrack =
-                this.screenStream.getVideoTracks()[0];
+            const screenTrack = this.screenStream.getVideoTracks()[0];
 
             this.isScreenSharing = true;
 
