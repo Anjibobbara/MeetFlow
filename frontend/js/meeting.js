@@ -299,6 +299,14 @@ function handleRemoteMute(type) {
 
 // Setup Bottom Bar Controls & Event Listeners
 function setupMeetingControls() {
+    // Show the correct action for the host and regular participants.
+    const leaveButton = document.getElementById('ctrl-leave');
+    const isHost = Number(meetingData.host_id) === Number(currentUser.id);
+    if (leaveButton && isHost) {
+        leaveButton.textContent = 'End Meeting';
+        leaveButton.title = 'End this meeting for everyone';
+    }
+
     // Respect meeting-level permissions in the UI; the server also enforces
     // chat and screen-share permissions for corresponding Socket.IO events.
     const screenShareButton = document.getElementById('ctrl-screen');
@@ -380,10 +388,16 @@ function setupMeetingControls() {
         }
     });
 
-    // Leave Meeting Button
-    document.getElementById('ctrl-leave').addEventListener('click', () => {
-        if (confirm('Are you sure you want to leave this meeting?')) {
-            leaveMeetingRoom();
+    // Host ends the meeting for everyone; participants only leave.
+    document.getElementById('ctrl-leave').addEventListener('click', async () => {
+        const isHost = Number(meetingData.host_id) === Number(currentUser.id);
+
+        if (isHost) {
+            if (confirm('End this meeting for everyone?')) {
+                await endMeetingRoom();
+            }
+        } else if (confirm('Are you sure you want to leave this meeting?')) {
+            await leaveMeetingRoom();
         }
     });
 }
@@ -419,7 +433,7 @@ function updateParticipantsList() {
     const list = document.getElementById('participants-list');
     if (!list) return;
 
-    const isHost = meetingData.host_id === currentUser.id;
+    const isHost = Number(meetingData.host_id) === Number(currentUser.id);
     let html = `
         <li style="display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.85rem; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border-color);">
             <div>
@@ -572,6 +586,30 @@ function startMeetingTimer() {
         const secs = String(secondsElapsed % 60).padStart(2, '0');
         if (timerElem) timerElem.textContent = `${mins}:${secs}`;
     }, 1000);
+}
+
+// Host-only: persist completion first, then notify everyone in the room.
+async function endMeetingRoom() {
+    const leaveButton = document.getElementById('ctrl-leave');
+    if (leaveButton) leaveButton.disabled = true;
+
+    try {
+        // Finish any recording upload before changing the meeting state or leaving.
+        if (isRecording) await stopRecording();
+
+        await API.post(`/meetings/${meetingData.id}/end`, {});
+
+        // This event only notifies room members; the REST endpoint above updates
+        // the authoritative meeting status in the database.
+        if (chat) chat.sendSignal('meeting-ended', {});
+
+        API.showToast('Meeting ended for everyone.', 'success');
+        await leaveMeetingRoom();
+    } catch (error) {
+        console.error('Failed to end meeting:', error);
+        API.showToast(error.message || 'Could not end the meeting. Please try again.', 'danger');
+        if (leaveButton) leaveButton.disabled = false;
+    }
 }
 
 // Leave Meeting & Clean up

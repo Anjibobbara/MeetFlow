@@ -11,8 +11,8 @@ class ChatEngine {
         this.unreadCount = 0;
     }
 
+    // Initialize Socket.IO connection
     init() {
-        // Load socket.io script dynamically if needed or rely on global io
         if (typeof io === 'undefined') {
             console.error('Socket.IO client library not loaded.');
             return;
@@ -25,37 +25,56 @@ class ChatEngine {
         this.setupSocketEvents();
     }
 
+    // Setup all Socket.IO event listeners
     setupSocketEvents() {
+
         this.socket.on('connect', () => {
-            console.log('[Socket.IO] Connected to signaling server. Socket ID:', this.socket.id);
-            
+            console.log(
+                '[Socket.IO] Connected. Socket ID:',
+                this.socket.id
+            );
+
             // Join meeting room
-            this.socket.emit('join-room', { room: this.meetingCode });
+            this.socket.emit('join-room', {
+                room: this.meetingCode
+            });
         });
 
-        // Chat Message Received
+        this.socket.on('connect_error', (error) => {
+            console.error('[Socket.IO] Connection error:', error);
+        });
+
+        this.socket.on('disconnect', (reason) => {
+            console.log('[Socket.IO] Disconnected:', reason);
+        });
+
+        // Room Error
         this.socket.on('room-error', (data) => {
-            API.showToast(data.message || 'Unable to join this meeting.', 'danger');
+            API.showToast(
+                data.message || 'Unable to join this meeting.',
+                'danger'
+            );
+
             window.location.href = '/dashboard';
         });
 
-        this.socket.on('chat-message', (data) => {
-            this.renderChatMessage(data);
-            if (this.callbacks.onChatMessage) {
-                this.callbacks.onChatMessage(data);
-            }
-        });
-
-        // Current Peers list
+        // Current Peers
         this.socket.on('current-peers', (data) => {
+            console.log('[Socket.IO] Current peers:', data.peers);
+
             if (this.callbacks.onCurrentPeers) {
-                this.callbacks.onCurrentPeers(data.peers);
+                this.callbacks.onCurrentPeers(data.peers || []);
             }
         });
 
         // User Joined
         this.socket.on('user-joined', (data) => {
-            this.renderSystemMessage(`${data.userName} joined the meeting.`);
+            console.log('[Socket.IO] User joined:', data);
+
+            this.renderSystemMessage(
+                `${data.userName} joined the meeting.`
+            );
+
             if (this.callbacks.onUserJoined) {
                 this.callbacks.onUserJoined(data);
             }
@@ -63,76 +82,142 @@ class ChatEngine {
 
         // User Left
         this.socket.on('user-left', (data) => {
-            this.renderSystemMessage(`${data.userName} left the meeting.`);
+            console.log('[Socket.IO] User left:', data);
+
+            this.renderSystemMessage(
+                `${data.userName} left the meeting.`
+            );
+
             if (this.callbacks.onUserLeft) {
                 this.callbacks.onUserLeft(data);
             }
         });
 
-        // WebRTC Offer/Answer/ICE
+        // WebRTC Offer
         this.socket.on('offer', (data) => {
-            if (this.callbacks.onOffer) this.callbacks.onOffer(data);
+            console.log('[WebRTC] Offer received:', data.senderSocketId);
+
+            if (this.callbacks.onOffer) {
+                this.callbacks.onOffer(data);
+            }
         });
 
+        // WebRTC Answer
         this.socket.on('answer', (data) => {
-            if (this.callbacks.onAnswer) this.callbacks.onAnswer(data);
+            console.log('[WebRTC] Answer received:', data.senderSocketId);
+
+            if (this.callbacks.onAnswer) {
+                this.callbacks.onAnswer(data);
+            }
         });
 
+        // ICE Candidate
         this.socket.on('ice-candidate', (data) => {
-            if (this.callbacks.onCandidate) this.callbacks.onCandidate(data);
+            if (this.callbacks.onCandidate) {
+                this.callbacks.onCandidate(data);
+            }
         });
 
-        // Screen Share Signals
+        // Chat Message
+        this.socket.on('chat-message', (data) => {
+            this.renderChatMessage(data);
+
+            if (this.callbacks.onChatMessage) {
+                this.callbacks.onChatMessage(data);
+            }
+        });
+
+        // Screen Share Started
         this.socket.on('screen-share-started', (data) => {
-            this.renderSystemMessage(`Screen sharing active.`);
-            if (this.callbacks.onScreenStarted) this.callbacks.onScreenStarted(data);
+            this.renderSystemMessage('Screen sharing started.');
+
+            if (this.callbacks.onScreenStarted) {
+                this.callbacks.onScreenStarted(data);
+            }
         });
 
+        // Screen Share Stopped
         this.socket.on('screen-share-stopped', (data) => {
-            if (this.callbacks.onScreenStopped) this.callbacks.onScreenStopped(data);
+            if (this.callbacks.onScreenStopped) {
+                this.callbacks.onScreenStopped(data);
+            }
         });
 
         // Reactions
         this.socket.on('reaction', (data) => {
-            if (this.callbacks.onReaction) this.callbacks.onReaction(data);
+            if (this.callbacks.onReaction) {
+                this.callbacks.onReaction(data);
+            }
         });
 
-        // Host Actions
+        // Remote Mute
         this.socket.on('remote-mute-requested', (data) => {
-            if (data.targetUserId === this.user.id && this.callbacks.onRemoteMute) {
+            if (
+                String(data.targetUserId) === String(this.user.id) &&
+                this.callbacks.onRemoteMute
+            ) {
                 this.callbacks.onRemoteMute(data.muteType);
             }
         });
 
+        // Force Leave
         this.socket.on('force-leave', (data) => {
-            if (data.targetUserId === this.user.id) {
-                API.showToast('You have been removed from the meeting by the host.', 'danger');
-                setTimeout(() => window.location.href = '/dashboard', 1200);
+            if (
+                String(data.targetUserId) === String(this.user.id)
+            ) {
+                API.showToast(
+                    'You have been removed from the meeting by the host.',
+                    'danger'
+                );
+
+                setTimeout(() => {
+                    window.location.href = '/dashboard';
+                }, 1200);
             }
         });
 
+        // Meeting Ended
         this.socket.on('meeting-ended-by-host', () => {
-            API.showToast('The host has ended this meeting.', 'warning');
-            setTimeout(() => window.location.href = '/dashboard', 1200);
+            API.showToast(
+                'The host has ended this meeting.',
+                'warning'
+            );
+
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 1200);
         });
     }
 
+    // Send Chat Message
     sendMessage(content) {
-        if (!content || !content.strip ? !content.trim() : !content) return;
-        
-        const payload = { content: content.trim() };
+        if (typeof content !== 'string' || !content.trim()) {
+            return;
+        }
 
-        this.socket.emit('chat-message', payload);
+        if (!this.socket || !this.socket.connected) {
+            console.error('Socket is not connected.');
+            API.showToast('Connection unavailable. Please try again.', 'warning');
+            return;
+        }
+
+        this.socket.emit('chat-message', {
+            content: content.trim()
+        });
     }
 
+    // Send WebRTC or other signaling events
     sendSignal(eventName, payload) {
-        if (this.socket) {
+        if (this.socket && this.socket.connected) {
             this.socket.emit(eventName, payload);
+        } else {
+            console.warn('Cannot send signal. Socket is disconnected.');
         }
     }
 
+    // Send Reaction
     sendReaction(emoji) {
-        if (this.socket) {
+        if (this.socket && this.socket.connected) {
             this.socket.emit('reaction', {
                 room: this.meetingCode,
                 emoji: emoji
@@ -140,48 +225,64 @@ class ChatEngine {
         }
     }
 
+    // Render Chat Message
     renderChatMessage(data) {
         const container = document.getElementById('chat-messages');
+
         if (!container) return;
 
-        const isMe = data.senderId === this.user.id;
+        const isMe =
+            String(data.senderId) === String(this.user.id);
+
         const msgDiv = document.createElement('div');
         msgDiv.className = 'chat-bubble';
-        if (isMe) msgDiv.style.borderColor = 'var(--primary)';
 
-        msgDiv.innerHTML = `
-            <div class="chat-sender" style="${isMe ? 'color: var(--secondary);' : ''}">
-                ${isMe ? 'You' : escapeHtml(data.senderName)} • ${data.timestamp || ''}
-            </div>
-            <div>${escapeHtml(data.content)}</div>
-        `;
+        if (isMe) {
+            msgDiv.style.borderColor = 'var(--primary)';
+        }
+
+        const sender = document.createElement('div');
+        sender.className = 'chat-sender';
+        sender.style.color = isMe ? 'var(--secondary)' : '';
+        sender.textContent =
+            `${isMe ? 'You' : (data.senderName || 'Participant')} • ${data.timestamp || ''}`;
+
+        const message = document.createElement('div');
+        message.textContent = data.content || '';
+
+        msgDiv.appendChild(sender);
+        msgDiv.appendChild(message);
 
         container.appendChild(msgDiv);
         container.scrollTop = container.scrollHeight;
     }
 
-    renderSystemMessage(text) {
+    // Render System Message
+    renderSystemMessage(message) {
         const container = document.getElementById('chat-messages');
+
         if (!container) return;
 
         const sysDiv = document.createElement('div');
         sysDiv.className = 'chat-bubble chat-bubble-system';
-        sysDiv.textContent = text;
+        sysDiv.textContent = message;
 
         container.appendChild(sysDiv);
         container.scrollTop = container.scrollHeight;
     }
 
+    // Disconnect Socket
     disconnect() {
         if (this.socket) {
-            this.socket.emit('leave-room');
+            if (this.socket.connected) {
+                this.socket.emit('leave-room');
+            }
+
             this.socket.disconnect();
+            this.socket = null;
         }
     }
 }
 
-function escapeHtml(str) {
-    return str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
-}
-
+// Make ChatEngine available globally
 window.ChatEngine = ChatEngine;
